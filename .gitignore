@@ -1,0 +1,26 @@
+# Internal working files — never commit
+de.json
+CLAUDE.md
+PRD-*.md
+
+# OS
+.DS_Store
+
+# SDD scratch / progress ledger + agent worktrees
+.superpowers/
+.claude/
+
+# Node / build artifacts (monorepo-wide)
+node_modules
+.next/
+out/
+dist/
+*.tsbuildinfo
+.env*.local
+.vercel
+
+# Demo render (kept local; upload to GitHub README/release manually)
+*.mp4
+
+# Move build artifacts
+contracts/build/

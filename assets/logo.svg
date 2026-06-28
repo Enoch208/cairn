@@ -1,0 +1,35 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cairn">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#121216"/>
+      <stop offset="100%" stop-color="#050506"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="34%" r="62%">
+      <stop offset="0%" stop-color="#4DA2FF" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#4DA2FF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="45%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="116" fill="url(#glow)"/>
+  <rect x="1" y="1" width="510" height="510" rx="115" fill="none" stroke="#ffffff" stroke-opacity="0.07"/>
+
+  <!-- cairn: balanced stones, bottom (widest, darkest) -> top (smallest, lightest) -->
+  <g>
+    <rect x="146" y="336" width="220" height="54" rx="20" fill="#2f73e6"/>
+    <rect x="146" y="336" width="220" height="54" rx="20" fill="url(#sheen)"/>
+
+    <rect x="179" y="276" width="174" height="50" rx="19" fill="#4DA2FF"/>
+    <rect x="179" y="276" width="174" height="50" rx="19" fill="url(#sheen)"/>
+
+    <rect x="180" y="220" width="132" height="46" rx="17" fill="#6db4ff"/>
+    <rect x="180" y="220" width="132" height="46" rx="17" fill="url(#sheen)"/>
+
+    <rect x="210" y="168" width="92" height="42" rx="16" fill="#9ecbff"/>
+    <rect x="210" y="168" width="92" height="42" rx="16" fill="url(#sheen)"/>
+  </g>
+</svg>
