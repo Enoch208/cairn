@@ -8,5 +8,5 @@ export const capture = (m: { namespace: NamespaceId; content: string; sourceAgen
 export const sendChat = (agentId: AgentId, query: string): Promise<{ answer: string; receipt: AnswerReceipt }> => post("/api/chat", { agentId, query });
 export const getPolicy = (): Promise<{ policy: Policy }> => fetch("/api/policy").then((r) => r.json());
 export const setAccess = (agentId: AgentId, namespace: NamespaceId, allowed: boolean): Promise<{ policy: Policy }> => post("/api/policy", { agentId, namespace, allowed });
-export const anchorReceipt = (receipt: AnswerReceipt): Promise<{ blobId: string; verified: boolean }> => post("/api/anchor", { receipt });
+export const anchorReceipt = (receipt: AnswerReceipt): Promise<{ blobId: string; digestHex: string; verified: boolean }> => post("/api/anchor", { receipt });
 export const resetDemo = (): Promise<{ ok: true }> => post("/api/reset", {});
