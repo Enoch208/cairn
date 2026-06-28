@@ -8,6 +8,19 @@ import { bcs } from "@mysten/sui/bcs";
 import { CAIRN } from "./cairn-config";
 import { hexToBytes, bytesToHex } from "./digest";
 
+// Sui JSON-RPC may return Move vector<u8> fields as a number[] or a base64 string.
+function b64ToBytes(s: string): Uint8Array {
+  const bin = atob(s);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function fieldToHex(v: unknown): string {
+  if (Array.isArray(v)) return bytesToHex(Uint8Array.from(v as number[]));
+  if (typeof v === "string") return bytesToHex(b64ToBytes(v));
+  return "";
+}
+
 export const suiClient = new SuiJsonRpcClient({ url: getJsonRpcFullnodeUrl(CAIRN.network), network: CAIRN.network });
 
 const target = (fn: string) => `${CAIRN.packageId}::${CAIRN.module}::${fn}`;
@@ -109,19 +122,18 @@ export async function getReceipt(id: string): Promise<OnChainReceipt | null> {
   const content = obj.data?.content;
   if (!content || content.dataType !== "moveObject") return null;
   const f = content.fields as Record<string, unknown>;
-  const toHex = (v: unknown) => bytesToHex(Uint8Array.from(v as number[]));
   return {
     id,
     policy: String(f.policy),
     seq: String(f.seq),
     answerId: String(f.answer_id),
     agent: String(f.agent),
-    usedNamespaces: f.used_namespaces as string[],
-    blockedNamespaces: f.blocked_namespaces as string[],
+    usedNamespaces: Array.isArray(f.used_namespaces) ? (f.used_namespaces as string[]) : [],
+    blockedNamespaces: Array.isArray(f.blocked_namespaces) ? (f.blocked_namespaces as string[]) : [],
     allAuthorized: Boolean(f.all_authorized),
-    digestHex: toHex(f.digest),
-    prevDigestHex: toHex(f.prev_digest),
-    chainDigestHex: toHex(f.chain_digest),
+    digestHex: fieldToHex(f.digest),
+    prevDigestHex: fieldToHex(f.prev_digest),
+    chainDigestHex: fieldToHex(f.chain_digest),
     walrusBlob: String(f.walrus_blob),
     timestampMs: String(f.timestamp_ms),
   };
