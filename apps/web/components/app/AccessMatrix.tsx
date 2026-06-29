@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useCurrentAccount, useSignAndExecuteTransaction } from "@mysten/dapp-kit";
 import { Eyebrow } from "@/components/ui/Eyebrow";
-import { getPolicy, setAccess } from "@/lib/api";
+import { getPolicy, setAccess as setAccessLocal } from "@/lib/api";
+import { setAccessTx, findOwnerCap } from "@/lib/sui";
 import { NAMESPACES } from "@cairn/core";
 import { cn } from "@/lib/cn";
 import { AGENT_LABELS } from "@/lib/agents";
@@ -44,6 +46,8 @@ function PillSwitch({ checked, onToggle, ariaLabel, disabled }: PillSwitchProps)
 export function AccessMatrix() {
   const [policy, setPolicy] = useState<Policy | null>(null);
   const [pending, setPending] = useState<Set<string>>(new Set());
+  const account = useCurrentAccount();
+  const { mutateAsync: signAndExecute } = useSignAndExecuteTransaction();
 
   useEffect(() => {
     getPolicy().then(({ policy: p }) => setPolicy(p));
@@ -55,7 +59,21 @@ export function AccessMatrix() {
     const current = policy[agentId]?.[ns] === true;
     setPending((prev) => new Set(prev).add(key));
     try {
-      const { policy: updated } = await setAccess(agentId, ns, !current);
+      if (account) {
+        const cap = await findOwnerCap(account.address);
+        if (cap) {
+          await signAndExecute({
+            transaction: setAccessTx({
+              ownerCap: cap.ownerCap,
+              policy: cap.policy,
+              agent: agentId,
+              namespace: ns,
+              allowed: !current,
+            }),
+          });
+        }
+      }
+      const { policy: updated } = await setAccessLocal(agentId, ns, !current);
       setPolicy(updated);
     } finally {
       setPending((prev) => {
