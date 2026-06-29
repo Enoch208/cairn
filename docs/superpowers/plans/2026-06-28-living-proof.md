@@ -209,7 +209,8 @@ Expected: FAIL — `Cannot find module "../digest"`.
 Create `apps/web/lib/digest.ts`:
 
 ```ts
-import { blake2b } from "@noble/hashes/blake2b";
+// @noble/hashes v2: blake2b lives in the "blake2.js" subpath (NOT "blake2b").
+import { blake2b } from "@noble/hashes/blake2.js";
 import type { AnswerReceipt } from "@cairn/core";
 
 export function bytesToHex(b: Uint8Array): string {
@@ -686,7 +687,7 @@ git commit -m "chore: republish Living Proof contract to testnet"
 
 **Interfaces:**
 - Produces:
-  - `suiClient: SuiClient` (testnet)
+  - `suiClient: SuiJsonRpcClient` (testnet; from `@mysten/sui/jsonRpc`)
   - `createPolicyTx(): Transaction`
   - `setAccessTx(args: { ownerCap: string; policy: string; agent: string; namespace: string; allowed: boolean }): Transaction`
   - `anchorReceiptTx(args: { policy: string; answerId: string; agent: string; used: string[]; blocked: string[]; digestHex: string; walrusBlob: string }): Transaction`
@@ -699,13 +700,17 @@ git commit -m "chore: republish Living Proof contract to testnet"
 Create `apps/web/lib/sui.ts`:
 
 ```ts
-import { SuiClient, getFullnodeUrl } from "@mysten/sui/client";
+// @mysten/sui v2.20 moved the JSON-RPC client to the "jsonRpc" subpath:
+// SuiClient -> SuiJsonRpcClient, getFullnodeUrl -> getJsonRpcFullnodeUrl.
+// (Verified against installed deps; methods devInspectTransactionBlock,
+// getObject, getOwnedObjects, getTransactionBlock all exist on it.)
+import { SuiJsonRpcClient, getJsonRpcFullnodeUrl } from "@mysten/sui/jsonRpc";
 import { Transaction } from "@mysten/sui/transactions";
 import { bcs } from "@mysten/sui/bcs";
 import { CAIRN } from "./cairn-config";
 import { hexToBytes, bytesToHex } from "./digest";
 
-export const suiClient = new SuiClient({ url: getFullnodeUrl(CAIRN.network) });
+export const suiClient = new SuiJsonRpcClient({ url: getJsonRpcFullnodeUrl(CAIRN.network) });
 
 const target = (fn: string) => `${CAIRN.packageId}::${CAIRN.module}::${fn}`;
 
@@ -929,15 +934,16 @@ Create `apps/web/app/providers.tsx`:
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SuiClientProvider, WalletProvider } from "@mysten/dapp-kit";
-import { getFullnodeUrl } from "@mysten/sui/client";
+// @mysten/sui v2.20: getFullnodeUrl -> getJsonRpcFullnodeUrl (from "jsonRpc").
+import { getJsonRpcFullnodeUrl } from "@mysten/sui/jsonRpc";
 import { useState } from "react";
 import "@mysten/dapp-kit/dist/index.css";
 import { CAIRN } from "@/lib/cairn-config";
 
 const networks = {
-  testnet: { url: getFullnodeUrl("testnet") },
-  mainnet: { url: getFullnodeUrl("mainnet") },
-  devnet: { url: getFullnodeUrl("devnet") },
+  testnet: { url: getJsonRpcFullnodeUrl("testnet") },
+  mainnet: { url: getJsonRpcFullnodeUrl("mainnet") },
+  devnet: { url: getJsonRpcFullnodeUrl("devnet") },
 };
 
 export function Providers({ children }: { children: React.ReactNode }) {
@@ -1150,7 +1156,7 @@ Create `apps/web/lib/__tests__/verify.test.ts`:
 ```ts
 import { describe, it, expect } from "vitest";
 import { chainOk, digestMatches } from "../verify";
-import { digestHex, chainDigestHex } from "../digest";
+import { digestHex, chainDigestHex, canonicalReceiptBytes } from "../digest";
 
 describe("verify pure checks", () => {
   it("chainOk true when chain_digest = blake2b256(prev ++ digest)", () => {
@@ -1161,10 +1167,13 @@ describe("verify pure checks", () => {
     expect(chainOk(prev, dig, "00".repeat(32))).toBe(false);
   });
 
-  it("digestMatches true when blob hashes to expected digest", () => {
-    const bytes = new TextEncoder().encode('{"answerId":"x"}');
-    expect(digestMatches(bytes, digestHex(bytes))).toBe(true);
-    expect(digestMatches(bytes, "00".repeat(32))).toBe(false);
+  it("digestMatches re-canonicalizes the blob (ignores key order + spacing)", () => {
+    const receipt = { answerId: "x", agentId: "agent-a" } as never;
+    const expected = digestHex(canonicalReceiptBytes(receipt));
+    // Same content as Walrus might re-serialize it: different key order + spaces.
+    const blob = new TextEncoder().encode('{ "agentId":"agent-a",  "answerId":"x" }');
+    expect(digestMatches(blob, expected)).toBe(true);
+    expect(digestMatches(blob, "00".repeat(32))).toBe(false);
   });
 });
 ```
@@ -1183,7 +1192,7 @@ Expected: FAIL — `Cannot find module "../verify"`.
 Create `apps/web/lib/verify.ts`:
 
 ```ts
-import { digestHex, chainDigestHex } from "./digest";
+import { digestHex, chainDigestHex, canonicalReceiptBytes } from "./digest";
 import { getReceipt, readIsAllowed, type OnChainReceipt } from "./sui";
 import { CAIRN } from "./cairn-config";
 
@@ -1191,8 +1200,16 @@ export function chainOk(prevHex: string, digHex: string, chainDigest: string): b
   return chainDigestHex(prevHex, digHex) === chainDigest;
 }
 
+// Re-canonicalize the fetched blob before hashing so the check is robust to how
+// Walrus serialized the stored JSON (key order / whitespace). The on-chain
+// digest binds the canonical CONTENT of the receipt, not the exact stored bytes.
 export function digestMatches(blobBytes: Uint8Array, expectedDigestHex: string): boolean {
-  return digestHex(blobBytes) === expectedDigestHex;
+  try {
+    const obj = JSON.parse(new TextDecoder().decode(blobBytes));
+    return digestHex(canonicalReceiptBytes(obj)) === expectedDigestHex;
+  } catch {
+    return false;
+  }
 }
 
 export type VerifyResult = {
