@@ -18,8 +18,8 @@ function Wordmark() {
       <Image
         src="/cairn_mark.png"
         alt=""
-        width={440}
-        height={444}
+        width={634}
+        height={677}
         priority
         className="h-6 w-auto"
       />

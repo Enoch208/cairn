@@ -23,8 +23,8 @@ export function Sidebar() {
         <Image
           src="/cairn_mark.png"
           alt=""
-          width={440}
-          height={444}
+          width={634}
+          height={677}
           className="h-6 w-auto"
         />
         <span aria-hidden className="text-xl font-light tracking-tight text-white">

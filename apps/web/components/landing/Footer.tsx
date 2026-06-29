@@ -117,8 +117,8 @@ export function Footer() {
             <Image
               src="/cairn_mark.png"
               alt=""
-              width={440}
-              height={444}
+              width={634}
+              height={677}
               className="h-[14.5vw] w-auto lg:h-[138px] xl:h-[158px] [mask-image:linear-gradient(to_bottom,#000,rgba(0,0,0,0.85)_50%,rgba(0,0,0,0.1))] [-webkit-mask-image:linear-gradient(to_bottom,#000,rgba(0,0,0,0.85)_50%,rgba(0,0,0,0.1))]"
             />
             <span className="ml-[1.6vw] bg-gradient-to-b from-white via-white/85 to-white/10 bg-clip-text text-[20vw] font-black tracking-[0.05em] text-transparent mix-blend-screen lg:ml-5 lg:text-[180px] xl:ml-7 xl:text-[210px]">
