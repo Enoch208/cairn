@@ -15,7 +15,7 @@
 
 Most AI-memory projects answer one question: _can an agent remember across sessions?_ Cairn answers the harder one — **can you prove what an agent used to answer you, and stop it from touching memory it was never allowed to?** Every memory-based answer renders a verifiable **Answer Receipt** — the memories it used, whether each was authorized, whether the blob still resolves on Walrus, and the namespaces it was blocked from — and the access policy is enforced at _retrieval_, so the model physically never sees memory it isn't allowed to use. Built on the **Sui Stack** — **Walrus · Seal · MemWal** — for the **CLAY Hackathon** (Code Like a Yeti).
 
-**[ Watch the demo ↗ ](https://youtu.be/xnmx2WimhRk)** &nbsp;·&nbsp; **[ Live demo ↗ ](https://cairnsui.vercel.app)** &nbsp;·&nbsp; **[ How it works ↗ ](#architecture)** &nbsp;·&nbsp; **[ Run it locally ↗ ](#run-it-locally)**
+**[ Watch the demo ↗ ](#-demo)** &nbsp;·&nbsp; **[ Live demo ↗ ](https://cairn-livid-eight.vercel.app)** &nbsp;·&nbsp; **[ How it works ↗ ](#architecture)** &nbsp;·&nbsp; **[ Run it locally ↗ ](#run-it-locally)**
 
 </div>
 
@@ -23,11 +23,11 @@ Most AI-memory projects answer one question: _can an agent remember across sessi
 
 ## ▶ Demo
 
-https://github.com/user-attachments/assets/3bf417d7-0519-4bfe-a6cd-d43488ee29f8
+https://github.com/user-attachments/assets/d0b0df86-cefd-49f9-a4be-ebd4b382ec1f
 
-_~3 minutes — the real app driven live (GPT-4o, Claude, Walrus testnet), plus the MCP server and on-chain enforcement. Also on [YouTube](https://youtu.be/xnmx2WimhRk) · try it live at **[cairnsui.vercel.app](https://cairnsui.vercel.app)**._
+_The real app driven live — GPT-4o + Claude, Walrus testnet, and the on-chain Proof verified on the walletless verifier. Try it live at **[cairn-livid-eight.vercel.app](https://cairn-livid-eight.vercel.app)**._
 
-One fact is taught to **Agent A (GPT-4o)** and captured to Walrus as a real blob. **Agent B (Claude)** — a different provider — recalls it and answers, rendering an Answer Receipt that shows the exact memory used and verifies its blob on-chain. Then I revoke `agent-b`'s access to the `health` namespace, ask again, and watch the agent truthfully refuse — *"I cannot access your Health memory"* — because the gate ran **before** the model, and the revoked memory was never fetched. Finally I anchor the receipt on Walrus and get back a real, verifiable blob ID.
+One fact is taught to **Agent A (GPT-4o)** and captured to Walrus as a real blob. **Agent B (Claude)** — a different provider — recalls it and answers, rendering an Answer Receipt that shows the exact memory used and verifies its blob on-chain. Then I revoke `agent-b`'s access to the `health` namespace, ask again, and watch the agent truthfully refuse — *"I cannot access your Health memory"* — because the gate ran **before** the model, and the revoked memory was never fetched. Finally the answer is anchored on Sui as a tamper-evident **Proof** object — and anyone can independently verify it on the walletless verifier, no wallet required.
 
 ---
 
