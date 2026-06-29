@@ -24,3 +24,7 @@ dist/
 
 # Move build artifacts
 contracts/build/
+.env*
+
+# local demo-video tooling (not committed)
+.video/
