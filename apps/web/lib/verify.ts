@@ -1,6 +1,5 @@
 import { digestHex, chainDigestHex, canonicalReceiptBytes } from "./digest";
 import { getReceipt, readIsAllowed, type OnChainReceipt } from "./sui";
-import { CAIRN } from "./cairn-config";
 
 export function chainOk(prevHex: string, digHex: string, chainDigest: string): boolean {
   return chainDigestHex(prevHex, digHex) === chainDigest;
