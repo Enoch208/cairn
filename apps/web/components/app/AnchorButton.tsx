@@ -77,12 +77,16 @@ export function AnchorButton({ receipt }: Props) {
 }
 
 // The created Receipt is the only object created with the package type; read it
-// back from the transaction's object changes.
+// back from the transaction's object changes (after it is indexed).
 async function fetchCreatedReceiptId(digest: string): Promise<string> {
   const { suiClient } = await import("@/lib/sui");
+  await suiClient.waitForTransaction({ digest });
   const tx = await suiClient.getTransactionBlock({ digest, options: { showObjectChanges: true } });
   const created = (tx.objectChanges ?? []).find(
     (c) => c.type === "created" && "objectType" in c && c.objectType.endsWith("::access::Receipt"),
   );
-  return created && "objectId" in created ? created.objectId : "";
+  if (!created || !("objectId" in created)) {
+    throw new Error("Anchored on-chain, but could not locate the Receipt object in the transaction.");
+  }
+  return created.objectId;
 }
