@@ -1,14 +1,12 @@
 {
   "network": "testnet",
   "module": "cairn::access",
-  "packageId": "0xf3b458bea7002d364d6b6101dbdadb63a314cd529b2e2a576a6ab03a45c064d3",
-  "accessPolicy": "0x1636920dbdacff4d2c6be0a3c2344c74308de24e5df89e194d6fceffe1e5edfb",
-  "ownerCap": "0x7112ed7217bbb10bc58c6ada964c4f459ffcbc4e03a4b17e6b1d9471da002504",
+  "packageId": "0x65cb384ad13ec9f4eadaa055c462a72f78b7b968265075879873a3f1be444a4a",
+  "accessPolicy": "0x527dd10ef47b4900968334b7b3803b2cd4837c99e70d04d19b2b9e36f24109a7",
+  "ownerCap": "0x586f1758439ff19ba007bdbb3a4767cb204e6ca7e426f7a6a8f93c5e44dfdc72",
   "owner": "0xf0a0cf66c5469a9dbe682841365b61ae33e166400615a4666569696d0a5bf30f",
-  "publishDigest": "5Pv5XNjWxoyxkc8YL4NFTEGPYZyXqnwBQZKLR2kroonz",
-  "proofTxns": {
-    "setAccess_revoke_health": "3RgyYsbYqXumKQG4bV8CeM8KazcYZFRmSzG1zkwPPFED",
-    "anchor_compliant_all_authorized_true": "FLETh8MAARu6tNmGh7ZjHWEwEQngChp1B1HehEpKfQSa",
-    "anchor_violation_all_authorized_false": "5KUFn1mQiCDWVjDT9ZEHzk3fZyN7MB8mdK2sTMAUipFB"
-  }
+  "publisher": "0x1d1901dbc3617f347c5e1802d911d862631a4b18189824a658a3633d3e087e7c",
+  "upgradeCap": "0xe7fc5d7c591a2d34b4bb1be15e1e0378e1cb403591842b40ea9b06e841a62eee",
+  "displayReceipt": "0x0343264c51952546ddabceb62ff0970116bc0fd839f0410e9c871c757f87ab55",
+  "publishDigest": "9F3zssZqUJeqJ2RRRVbsEMS3oEwZ4Z5PqEekJRom7Wy5"
 }
