@@ -97,7 +97,7 @@ export async function readIsAllowed(
     sender: "0x0000000000000000000000000000000000000000000000000000000000000000",
   });
   const ret = res.results?.[0]?.returnValues?.[0];
-  if (!ret) return true; // default-allow if unreadable
+  if (!ret) return false; // fail-closed: deny if the on-chain policy can't be read
   return bcs.Bool.parse(Uint8Array.from(ret[0])) === true;
 }
 
