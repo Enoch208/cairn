@@ -175,22 +175,26 @@ So `cairn_recall` returns not just memories but **proof of what was used and wha
 
 ## On-chain enforcement (Sui testnet)
 
-The gate and the receipt verdict aren't only server logic — they're a deployed Move package, `cairn::access`. Granting or revoking a namespace is a **Sui transaction**, and `anchor_receipt` makes the **chain recompute** whether every used namespace was actually allowed for the agent. So a receipt physically cannot claim "authorized" for a namespace the policy revoked — consensus decides the verdict, not my server.
+The gate and the receipt verdict aren't only server logic — they're a deployed **Sui Move** package, `cairn::access`. Granting or revoking a namespace is a **Sui transaction**; the gate reads the policy on-chain via `devInspect` before the model runs; and `anchor_receipt` mints a tamper-evident **`Receipt` object** (a `Display`-enabled NFT), recomputing on-chain whether every used namespace was actually allowed and linking each receipt into a `blake2b256` **hash chain**. So a receipt physically cannot claim "authorized" for a namespace the policy revoked, and the history can't be silently reordered or deleted — consensus decides the verdict, not my server. And anyone can check it on the **walletless verifier**.
 
 | Object | Sui testnet |
 | --- | --- |
-| Package `cairn::access` | [`0xf3b458be…064d3`](https://suiscan.xyz/testnet/object/0xf3b458bea7002d364d6b6101dbdadb63a314cd529b2e2a576a6ab03a45c064d3) |
-| `AccessPolicy` (shared) | [`0x1636920d…5edfb`](https://suiscan.xyz/testnet/object/0x1636920dbdacff4d2c6be0a3c2344c74308de24e5df89e194d6fceffe1e5edfb) |
+| Package `cairn::access` | [`0x65cb384a…44a4a`](https://suiscan.xyz/testnet/object/0x65cb384ad13ec9f4eadaa055c462a72f78b7b968265075879873a3f1be444a4a) |
+| `AccessPolicy` (shared) | [`0x527dd10e…09a7`](https://suiscan.xyz/testnet/object/0x527dd10ef47b4900968334b7b3803b2cd4837c99e70d04d19b2b9e36f24109a7) |
+| Example `Receipt` (Proof) | [`0x00c262d8…dc850`](https://suiscan.xyz/testnet/object/0x00c262d84d2c8ed5b1f4bd706939765bd81d88b06c3d84adcddfae44c90dc850) |
 
-Proven live — revoke `health` for `agent-b`, then anchor two receipts:
+Proven live — anchor a real answer, then verify it independently with **no wallet**:
 
-- **anchor #1** uses `diet` → `all_authorized: true` · [tx](https://suiscan.xyz/testnet/tx/FLETh8MAARu6tNmGh7ZjHWEwEQngChp1B1HehEpKfQSa)
-- **anchor #2** falsely claims the revoked `health` → `all_authorized: false` — **the chain caught it** · [tx](https://suiscan.xyz/testnet/tx/5KUFn1mQiCDWVjDT9ZEHzk3fZyN7MB8mdK2sTMAUipFB)
+- **anchor** — a wallet-signed `anchor_receipt` mints a real `Receipt` on testnet · [tx](https://suiscan.xyz/testnet/tx/3EkSzFEqVMqSTN7aBTuR4wd3WP5AaxktAaV5mq8u9Bcj)
+- **verify** — the public verifier recomputes all three checks (hash chain · Walrus content · on-chain authorization) · [open it ↗](https://cairn-livid-eight.vercel.app/verify/0x00c262d84d2c8ed5b1f4bd706939765bd81d88b06c3d84adcddfae44c90dc850)
+
+Because `all_authorized` is recomputed on-chain, a receipt can't claim "authorized" for a namespace the policy revoked — the chain, not the server, decides.
 
 Reproduce it yourself:
 
 ```bash
-sui move test --path contracts      # gate logic, unit-tested
+sui move build --path contracts     # compile the Move package
+sui move test  --path contracts     # receipt minting, hash chain, blake2b256 golden vector
 sui client publish contracts        # deploy; then call create / set_access / anchor_receipt
 ```
 
